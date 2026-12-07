@@ -10,15 +10,42 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.UUID;
+import ma.enset.beneficiary.entity.BeneficiaryEntity;
+import ma.enset.beneficiary.repository.BeneficiaryRepository;
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/beneficiaries")
 public class BeneficiaryController {
 
     private final CommandGateway commandGateway;
+    private final BeneficiaryRepository repository;
 
-    public BeneficiaryController(CommandGateway commandGateway) {
+    public BeneficiaryController(
+            CommandGateway commandGateway,
+            BeneficiaryRepository repository) {
         this.commandGateway = commandGateway;
+        this.repository = repository;
+    }
+
+    @GetMapping
+    public List<BeneficiaryEntity> getAllBeneficiaries() {
+        return repository.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getBeneficiaryById(
+            @PathVariable String id) {
+
+        Optional<BeneficiaryEntity> beneficiary =
+                repository.findById(id);
+
+        if (beneficiary.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(beneficiary.get());
     }
 
     @PostMapping
